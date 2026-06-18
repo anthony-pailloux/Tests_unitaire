@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des produits{% endblock %}
+
+{% block body %}
+    <h1>Liste des produits</h1>
+
+    <p><a href="{{ path('app_product_new') }}">Ajouter un produit</a></p>
+
+    {% if products is empty %}
+        <p>Aucun produit en base de données.</p>
+    {% else %}
+        <ul>
+            {% for product in products %}
+                <li>
+                    <a href="{{ path('app_product_show', { id: product.id }) }}">{{ product.name }}</a>
+                    — {{ product.price }}€ — stock : {{ product.stock }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ product.name }}{% endblock %}
+
+{% block body %}
+    <h1>Modifier le produit {{ product.name}}</h1>
+
+    <form method="post">
+        <label>
+            Nom
+            <input name="name" type="text" value="{{ product.name }}">
+        </label>
+        
+        <label>
+            Prix
+            <input name="price" type="number" value="{{ product.price }}">
+        </label>
+        
+        <label>
+            Stock
+            <input name="stock" type="number" value="{{ product.stock }}">
+        </label>
+        
+        <button type="submit">Créer</button>
+    </form>
+
+    <a href="{{ path('app_product_show', { id: product.id }) }}">Retour au produit</a>
+{% endblock %}

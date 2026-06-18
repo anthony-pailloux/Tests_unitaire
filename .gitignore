@@ -1,0 +1,28 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / éditeurs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# PHP (Composer / PHPUnit)
+vendor/
+.phpunit.result.cache
+.phpunit.cache/
+
+# Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage/
+.nyc_output/
+
+# Variables d'environnement locales (secrets)
+.env.local
+.env.*.local

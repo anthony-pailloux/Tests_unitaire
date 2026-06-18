@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ product.name }}</h1>
+
+    <p>prix : {{ product.price }}€</p>
+
+    <p>stock : {{ product.stock }}</p>
+
+    <p>{{ isAvaillible ? 'dispo' : 'non dispo' }}</p>
+
+    <a href="{{ path('app_product_edit', { id: product.id }) }}">Modifier</a>
+    |
+    <a href="{{ path('app_product') }}">Retourner aux produits</a>
+
+    <form method="post" action="{{ path('app_product_delete', { id: product.id }) }}">
+        <button type="submit">Supprimer</button>
+    </form>
+{% endblock %}
