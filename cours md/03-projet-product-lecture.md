@@ -42,7 +42,7 @@ class ProductService
         return $this->repository->find($id);
     }
 
-    public function isAvailible(Product $product): bool
+    public function isAvailable(Product $product): bool
     {
         return $product->getStock() > 0;
     }
@@ -87,7 +87,7 @@ public function show(int $id, ProductService $productService): Response
 
     return $this->render('product/show.html.twig', [
         'product' => $product,
-        'isAvaillible' => $productService->isAvailible($product),
+        'isAvailable' => $productService->isAvailable($product),
     ]);
 }
 ```
@@ -118,7 +118,7 @@ URL : `/product/1`
 ## Templates — détail (`show.html.twig`)
 
 ```twig
-<p>{{ isAvaillible ? 'dispo' : 'non dispo' }}</p>
+<p>{{ isAvailable ? 'dispo' : 'non dispo' }}</p>
 
 <a href="{{ path('app_product_edit', { id: product.id }) }}">Modifier</a>
 

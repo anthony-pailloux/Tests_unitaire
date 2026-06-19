@@ -24,7 +24,7 @@ class ProductService
         return $this->repository->find($id);
     }
 
-    public function isAvailible(Product $product): bool
+    public function isAvailable(Product $product): bool
     {
         return $product->getStock() > 0;
     }

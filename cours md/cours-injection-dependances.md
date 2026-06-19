@@ -58,7 +58,8 @@ cours-test/
 - injecter une dépendance (constructeur ou paramètre d'action) ;
 - comprendre l'**autowiring** Symfony ;
 - distinguer **service injecté** vs **entité créée avec `new`** ;
-- CRUD produit complet : **lire**, **ajouter**, **modifier**, **supprimer**.
+- CRUD produit complet : **lire**, **ajouter**, **modifier**, **supprimer** ;
+- écrire un test **KernelTestCase** (pattern AAA, base test SQLite).
 
 ---
 
@@ -74,4 +75,4 @@ cours-test/
 | Templates Twig (4 fichiers) | oui | fichiers 03 et 04 |
 | Lien GET vs bouton POST (supprimer) | oui | fichier 04 |
 | `getOutOfStockProduct()` | **non** (exercice) | fichier 05 |
-| `ProductServiceTest` + `KernelTestCase` | **partiel** (setUp ok, tests à ajouter) | fichier 05 |
+| `ProductServiceTest` + `KernelTestCase` | oui (`testIsAvailableReturnsFalseWhenStockIsZero`) | fichier 05 |

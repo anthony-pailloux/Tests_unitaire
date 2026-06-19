@@ -103,7 +103,7 @@ final class ProductController extends AbstractController
 
         return $this->render('product/show.html.twig', [
             'product' => $product,
-            'isAvaillible' => $productService->isAvailible($product),
+            'isAvailable' => $productService->isAvailable($product),
         ]);
     }
 }

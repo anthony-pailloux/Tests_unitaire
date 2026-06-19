@@ -65,6 +65,7 @@ Symfony démarre en environnement **test** et fournit les services via le conten
 ```php
 namespace App\Tests\Service;
 
+use App\Entity\Product;
 use App\Service\ProductService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -85,6 +86,25 @@ class ProductServiceTest extends KernelTestCase
         $this->productService = $container->get(ProductService::class);
         $this->em = $container->get(EntityManagerInterface::class);
     }
+
+    public function testIsAvailableReturnsFalseWhenStockIsZero(): void
+    {
+        // ARRANGE — créer un vrai produit en db test
+        $product = new Product();
+        $product
+            ->setName('Clavier')
+            ->setPrice(79.99)
+            ->setStock(0);
+
+        $this->em->persist($product);
+        $this->em->flush();
+
+        // ACT — appeler la méthode testée
+        $result = $this->productService->isAvailable($product);
+
+        // ASSERT — vérifier le résultat attendu
+        $this->assertFalse($result);
+    }
 }
 ```
 
@@ -97,13 +117,46 @@ class ProductServiceTest extends KernelTestCase
 | `self::bootKernel()` | lance Symfony en env `test` |
 | `static::getContainer()` | accès au conteneur de services |
 | `$container->get(ProductService::class)` | récupère le service avec autowiring (repository injecté) |
+| `use App\Entity\Product` | import dans **le fichier de test** (pas ailleurs) |
+| `new Product()` + `persist()` + `flush()` | créer un enregistrement réel en base test |
+| `assertFalse($result)` | PHPUnit vérifie que le résultat est `false` |
 
-> **Reste à faire :** ajouter une méthode `testGetAllProduct()` (ou autre) avec `$this->assert...`.
+### Pattern AAA (Arrange / Act / Assert)
+
+| Phase | Rôle | Exemple dans le projet |
+|-------|------|------------------------|
+| **ARRANGE** | Préparer les données | `new Product()`, `setStock(0)`, `persist`, `flush` |
+| **ACT** | Exécuter la méthode testée | `$result = $this->productService->isAvailable($product)` |
+| **ASSERT** | Vérifier le résultat attendu | `$this->assertFalse($result)` |
+
+> **Note :** `isAvailable()` lit le stock sur l'objet `$product` en mémoire (`getStock() > 0`). Elle ne refait pas de `SELECT` en base. Le `persist`/`flush` sert surtout à s'entraîner au pattern « vrai produit en DB » ; pour d'autres tests (`getProduct()`, `getAllProduct()`), la base sera indispensable.
+
+### Base de données test (SQLite)
+
+Avec SQLite, l'option `dbname_suffix: '_test'` de `doctrine.yaml` **n'a aucun effet**. Il faut une URL dédiée dans `.env.test` :
+
+```env
+DATABASE_URL="sqlite:///%kernel.project_dir%/var/app_test.db"
+```
+
+Avant le premier test, créer le schéma :
+
+```bash
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
+```
+
+Vérifier le contenu de la base test :
+
+```bash
+php bin/console dbal:run-sql "SELECT * FROM product" --env=test
+```
 
 Lancer les tests :
 
 ```bash
 php bin/phpunit
+# ou un seul fichier :
+php bin/phpunit tests/Service/ProductServiceTest.php
 ```
 
 ---
@@ -123,7 +176,7 @@ public function getOutOfStockProduct(): array
 
 Template `index.html.twig` avec boucle `{% for product in products %}`.
 
-### Exercice 3 — `isAvailible()` ✅ fait
+### Exercice 3 — `isAvailable()` ✅ fait
 
 Règle métier dans le service : `return $product->getStock() > 0;`
 
@@ -131,10 +184,13 @@ Règle métier dans le service : `return $product->getStock() > 0;`
 
 Routes `/product/new`, `/product/{id}/edit`, `/product/{id}/delete` avec `$em`.
 
-### Exercice 5 — Test ✅ partiellement fait
+### Exercice 5 — Test ✅ fait
 
-- **Fait :** `tests/Service/ProductServiceTest.php` avec `KernelTestCase` et `setUp()`
-- **Reste à faire :** ajouter au moins un test (ex. `testGetAllProduct()`)
+- `tests/Service/ProductServiceTest.php` avec `KernelTestCase`, `setUp()` et `testIsAvailableReturnsFalseWhenStockIsZero()`
+- Test du pattern **AAA** : produit en base test, appel `isAvailable()`, assertion `assertFalse()`
+- Base test isolée via `DATABASE_URL` dans `.env.test` → `var/app_test.db`
+
+**Bonus (optionnel) :** ajouter `testIsAvailableReturnsTrueWhenStockIsPositive()` avec `setStock(5)` et `assertTrue()`.
 
 ---
 
@@ -150,6 +206,9 @@ php bin/console debug:router app_product_new
 | Commande | Utilité |
 |----------|---------|
 | `php bin/phpunit` | Lancer tous les tests |
+| `php bin/phpunit tests/Service/ProductServiceTest.php` | Lancer un seul fichier de test |
+| `php bin/console doctrine:migrations:migrate --env=test` | Préparer la base test |
+| `php bin/console dbal:run-sql "SELECT * FROM product" --env=test` | Voir les produits en base test |
 | `debug:container ProductService` | Vérifier que le service existe |
 | `debug:autowiring ProductRepository` | Voir comment Symfony résout l'injection |
 
@@ -164,6 +223,8 @@ Si un service n'apparaît pas : vérifier namespace `App\Service`, chemin `src/S
 | **TestCase** | test unitaire avec mock, sans Symfony |
 | **KernelTestCase** | test avec kernel Symfony + conteneur |
 | **setUp()** | préparation avant chaque test |
+| **AAA** | Arrange (préparer) → Act (agir) → Assert (vérifier) |
+| **assertFalse / assertTrue** | assertions PHPUnit sur un booléen |
 | **Autowiring** | Injection auto via le type PHP |
 
 **Checklist :**
@@ -171,6 +232,8 @@ Si un service n'apparaît pas : vérifier namespace `App\Service`, chemin `src/S
 - [ ] Je distingue service injecté vs entité `new Product()`
 - [ ] Je sais lire le flux `Controller → Service → Repository`
 - [ ] Je distingue `TestCase` (mock) et `KernelTestCase` (conteneur)
+- [ ] Je connais le pattern AAA et les assertions PHPUnit
+- [ ] Je sais isoler la base test SQLite (`.env.test`)
 - [ ] Je sais lancer `php bin/phpunit`
 
 ---

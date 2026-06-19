@@ -9,7 +9,7 @@
 
     <p>stock : {{ product.stock }}</p>
 
-    <p>{{ isAvaillible ? 'dispo' : 'non dispo' }}</p>
+    <p>{{ isAvailable ? 'dispo' : 'non dispo' }}</p>
 
     <a href="{{ path('app_product_edit', { id: product.id }) }}">Modifier</a>
     |
